@@ -6,6 +6,7 @@ string dataDirectory = "data";
 string inputPath = Path.Combine(dataDirectory, "scores.txt");
 string reportPath = Path.Combine(dataDirectory, "report.txt");
 string historyPath = Path.Combine(dataDirectory, "history.txt");
+string validScoresPath = Path.Combine(dataDirectory, "valid-scores.txt");
 
 try
 {
@@ -24,6 +25,7 @@ try
     List<string> report = BuildReport(scores, skipped);
 
     File.WriteAllLines(reportPath, report, Encoding.UTF8);
+    SaveValidScores(validScoresPath, scores);
 
     string historyEntry = $"Сохранено: {scores.Count}; пропущено: {skipped}; сумма: {SumScores(scores)}";
     File.AppendAllText(historyPath, historyEntry + Environment.NewLine, Encoding.UTF8);
@@ -37,6 +39,7 @@ try
 
     Console.WriteLine($"Отчёт сохранён: {Path.GetFullPath(reportPath)}");
     Console.WriteLine($"История дополнена: {Path.GetFullPath(historyPath)}");
+    Console.WriteLine($"Корректные результаты сохранены: {Path.GetFullPath(validScoresPath)}");
 }
 catch (FileNotFoundException)
 {
@@ -108,4 +111,16 @@ List<string> BuildReport(List<int> scores, int skipped)
     }
 
     return report;
+}
+
+void SaveValidScores(string path, List<int> scores)
+{
+    List<string> lines = new List<string>();
+
+    foreach (int score in scores)
+    {
+        lines.Add(score.ToString());
+    }
+
+    File.WriteAllLines(path, lines, Encoding.UTF8);
 }
